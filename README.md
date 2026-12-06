@@ -2,65 +2,110 @@
 
 **Feel Your Mood. Find Your Vibe.**
 
-Moodora is a MERN application with authentication, a protected dashboard, and a dedicated protected mood-based music experience. The dashboard keeps Home, My Favorites, Mood History and Profile inside sections/drawers rather than adding routes. The login/signup copy follows the supplied `Moodora.md`; its purple/navy glassmorphism styling is adapted from `Moodora.html` and `moodora-web-app.zip`.
+Moodora is a mood-based music and wellbeing web app. Users can choose how they feel, explore matching recommendations, and enter a focused music experience with mood-aware English, Hindi, or sleep music. Accounts keep favorites and mood check-ins private to each user.
 
-## Features
+The project is a JavaScript MERN application: React and Vite on the frontend, Express and Node.js on the backend, and MongoDB with Mongoose for persistence.
 
-- Register/login with server-side validation, bcrypt password hashes, 15-minute JWT access cookies and rotating HTTP-only refresh cookies. “Remember me” sets a 30-day refresh session; unchecked login uses a browser-session cookie with a seven-day server-side expiry.
-- Refresh tokens are opaque, rotated on use, and stored only as SHA-256 hashes. Sign-in, registration and refresh endpoints have per-IP rate limits.
-- Eight mood choices; recommendations are read from MongoDB and mood check-ins are saved per user.
-- Mood-specific English, Hindi and sleep music uses YouTube Data API search and the visible YouTube embedded player.
-- The supplied `moodora-animations.zip` CSS/JS is integrated with React lifecycle cleanup: aurora and floating music notes, orbital emojis, section reveals, staggered mood cards, mood-color glows, recommendation pop-ins, favorite heart/burst effects and a scroll-progress bar. Reduced-motion preferences are respected.
-- Mood-specific quotes can be rotated and copied; songs, quotes and activities can be saved/removed as favorites.
-- Favorites and recent mood history are stored per authenticated account.
-- Selecting a mood opens a protected, dedicated `/experience/?mood=<mood>` music screen with mood lighting, random tracks, a visualizer fallback, randomly rotated quotes every 15 seconds, and saved favorites. The experience does not keep or show a recently played song history.
-- Choose English or Hindi at login/signup; the preference is saved to the user profile and selects matching mood quotes and localized music previews.
-- Responsive layouts, loading/error states, React Context/hooks, React Router protected dashboard and Tailwind CSS v4.
+## What you can do
+
+- Create an account, sign in, and choose English or Hindi as the interface/content preference.
+- Choose from eight moods: happy, sad, angry, relaxed, romantic, stressed, bored, and motivated.
+- Browse recommendations for a selected mood and record mood check-ins.
+- Open a protected music experience with matching English, Hindi, or sleep-mode YouTube results. The embedded YouTube player is used for playback; tracks are not hosted by Moodora.
+- Search for a YouTube track and load its details.
+- Save songs, quotes, and activities to account-specific favorites. Song and quote favorites are limited to three each.
+- Review recent mood history and manage the current session from the profile/security panel.
+- Use a responsive interface with mood artwork, animation, loading, and error states. Reduced-motion preferences are respected.
+
+YouTube search results and playback availability depend on the YouTube Data API, regional availability, and each video's embedding settings. The project does not provide or store music files.
+
+## How it works
+
+1. Register or sign in. The backend verifies credentials and creates an HTTP-only cookie session.
+2. Select a mood on the dashboard. Mood recommendations come from the MongoDB recommendation collection; signed-in mood check-ins are saved to the user's history.
+3. Choose English, Hindi, or sleep music. The backend searches YouTube for mood-matched videos, checks that they can be embedded, and filters English/Hindi results using available language metadata and title/channel markers.
+4. Play a selected track in the embedded player, browse another track, or save favorites.
+
+## Technology
+
+| Area | Technologies |
+| --- | --- |
+| Frontend | React 18, React Router, Vite, Tailwind CSS v4, Lucide icons |
+| Backend | Node.js, Express 4, Mongoose 8 |
+| Database | MongoDB (local development or MongoDB Atlas) |
+| Authentication | bcryptjs, JWT access cookies, rotating refresh sessions |
+| Music search | YouTube Data API v3 and YouTube embedded player |
+| HTTP security | Helmet, CORS allowlist, HTTP-only cookies, endpoint rate limits |
+
+## Project layout
+
+```text
+MOODORA/
+  backend/
+    config/         MongoDB connection
+    controllers/    Authentication, mood, music, recommendations, favorites
+    middleware/     Authentication and centralized error handling
+    models/         User, refresh token, mood history, favorite, recommendation
+    routes/         Express REST API routes
+    utils/          Password hashing, tokens, cookies, recommendation seeding
+    server.js       Express setup and startup
+  frontend/
+    src/
+      components/   Reusable UI, profile/security panel, music experience
+      context/      Authentication and mood state
+      hooks/        Context hooks
+      pages/        Login/signup, dashboard, mood experience
+      routes/       Protected route wrapper
+      services/     API client, music, quotes, configuration
+      utils/        Form validation
+    index.html
+    vite.config.js
+  .gitignore
+  README.md
+```
+
+### Main application routes
+
+- `/` and `/login` — login and registration.
+- `/dashboard` — protected mood dashboard, recommendations, favorites, history, and profile.
+- `/experience/` — protected mood-based music experience.
+
+The frontend retries a protected API request once after refreshing an expired access session. Concurrent refresh requests are deduplicated.
 
 ## Requirements
 
 - Node.js 20.19+ or 22.12+ and npm.
-- MongoDB installed locally for development, or a MongoDB Atlas cluster and database user.
+- MongoDB locally, or a MongoDB Atlas cluster and database user.
+- A YouTube Data API v3 key for music search.
 
-## Configure environment
+## Run locally
 
-From the project root in PowerShell:
+Clone the repository and enter the project directory:
 
 ```powershell
-Copy-Item backend\.env.example backend\.env -Force
-Copy-Item frontend\.env.example frontend\.env -Force
+git clone https://github.com/rishi83-lgtm/MOODORA.git
+cd MOODORA
 ```
 
-For local development, `backend\.env.example` selects local MongoDB by default:
+Create local environment files from the examples:
 
-```env
-MONGODB_USE_LOCAL=true
-MONGODB_LOCAL_URI=mongodb://127.0.0.1:27017/moodora
-YOUTUBE_API_KEY=<your-youtube-data-api-v3-key>
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
 ```
 
-Keep your Atlas URI in `MONGODB_URI`. To use Atlas instead, set `MONGODB_USE_LOCAL=false` and allow your development IP address in Atlas Network Access. Edit `backend\.env`:
+Edit `backend\.env` before starting the server:
 
-```env
-PORT=5000
-NODE_ENV=development
-FRONTEND_URL=http://localhost:5173
-MONGODB_URI=mongodb+srv://<username>:<url-encoded-password>@<cluster>/<database>?retryWrites=true&w=majority
-JWT_SECRET=<a-random-secret-at-least-32-characters-long>
-ACCESS_COOKIE_NAME=moodora_access
-REFRESH_COOKIE_NAME=moodora_refresh
-YOUTUBE_API_KEY=<your-youtube-data-api-v3-key>
-```
+1. Set `JWT_SECRET` to a unique random value of at least 32 characters. For example:
 
-Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. URL-encode special characters in the Atlas password. Never put Atlas credentials or the JWT secret in frontend variables or commit `.env` files.
+   ```powershell
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   ```
 
-`frontend\.env` defaults to `VITE_API_URL=/api`; Vite proxies `/api` to the local backend. Set `YOUTUBE_API_KEY` in `backend\.env` to a key with YouTube Data API v3 enabled. The experience embeds YouTube's visible player, including its controls and branding. `VITE_QUOTES_API_URL` configures the optional quotes provider; leave it blank to use original Moodora sample quotes. For production, use HTTPS and serve the frontend/API on the same site (or through a same-origin reverse proxy) so the secure HTTP-only cookie works as intended.
+2. Set `YOUTUBE_API_KEY` to a key with YouTube Data API v3 enabled.
+3. Choose the database configuration described below.
 
-## Install and run
-
-Open two PowerShell terminals from the project root.
-
-Terminal 1 — backend:
+Start the backend in one terminal:
 
 ```powershell
 cd backend
@@ -68,7 +113,7 @@ npm install
 npm run dev
 ```
 
-Terminal 2 — frontend:
+Start the frontend in a second terminal:
 
 ```powershell
 cd frontend
@@ -76,64 +121,99 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (normally `http://localhost:5173`). On first backend startup, Moodora connects to the MongoDB instance selected in the backend environment and upserts the eight recommendation sets. The API intentionally does not start when MongoDB or `JWT_SECRET` is unavailable.
+Open the Vite URL (normally `http://localhost:5173`). The Vite development server proxies `/api` requests to the backend at `http://localhost:5000`. The backend connects to MongoDB and seeds/updates the eight mood recommendation sets before it starts accepting requests.
+
+To create a production frontend bundle, run `npm run build` from the `frontend` directory. The backend can be started with `npm start` from `backend`.
+
+## Environment configuration
+
+### Backend
+
+`backend\.env.example` contains placeholders, not production credentials. Replace them in your private `backend\.env`:
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Backend port; defaults to `5000`. |
+| `NODE_ENV` | Runtime environment. |
+| `FRONTEND_URL` | Allowed frontend origin; normally `http://localhost:5173` in development. |
+| `JWT_SECRET` | Random secret of at least 32 characters used to sign access JWTs. |
+| `ACCESS_COOKIE_NAME` | Name of the short-lived access cookie. |
+| `REFRESH_COOKIE_NAME` | Name of the refresh cookie. |
+| `MONGODB_USE_LOCAL` | Set to `true` to use local MongoDB in development; otherwise Atlas is selected. |
+| `MONGODB_LOCAL_URI` | Local MongoDB connection string, normally `mongodb://127.0.0.1:27017/moodora`. |
+| `MONGODB_URI` | MongoDB Atlas connection string used when local mode is off. |
+| `YOUTUBE_API_KEY` | Server-side YouTube Data API v3 key. |
+
+For Atlas, set `MONGODB_USE_LOCAL=false`, configure `MONGODB_URI`, and allow the development/deployment host in Atlas Network Access. URL-encode special characters in the database password. Local MongoDB mode is rejected in production.
+
+### Frontend
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | API base path; defaults to `/api`. |
+| `VITE_QUOTES_API_URL` | Optional quotes service URL; leave blank to use Moodora sample quotes. |
+
+Do not put MongoDB credentials, `JWT_SECRET`, or `YOUTUBE_API_KEY` in frontend variables. Vite variables are included in browser-visible code.
 
 ## REST API
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| POST | `/api/auth/register` | Create account and issue session cookie |
-| POST | `/api/auth/login` | Sign in and issue session cookie |
-| POST | `/api/auth/refresh` | Rotate refresh token and issue a new access cookie |
-| POST | `/api/auth/logout` | Revoke the current refresh session and clear cookies |
-| GET | `/api/auth/me` | Return current account |
-| POST | `/api/moods` | Save an authenticated mood check-in |
-| GET | `/api/moods/history` | Read the current user's recent history |
-| GET | `/api/recommendations/?mood=happy` | Read all recommendations or one mood |
-| POST | `/api/favorites` | Save a song, quote or activity |
-| GET | `/api/favorites` | List the current user's favorites |
-| DELETE | `/api/favorites/:id` | Remove one of the current user's favorites |
-| GET | `/api/health` | API health check |
+All routes are prefixed with `/api`. Protected routes require the authentication cookie; the browser client sends credentials automatically.
 
-## Security code map
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Public | Basic API health response. |
+| `POST` | `/auth/register` | Public | Validate and create an account. |
+| `POST` | `/auth/login` | Public | Verify credentials and start a session. |
+| `POST` | `/auth/refresh` | Refresh cookie | Rotate the refresh token and issue a new access token. |
+| `POST` | `/auth/logout` | Session | Revoke the current refresh session and clear cookies. |
+| `GET` | `/auth/me` | Authenticated | Return the signed-in account. |
+| `GET` | `/recommendations` | Public | Return all recommendations; optional `?mood=happy` filters by mood. |
+| `POST` | `/moods` | Authenticated | Save a mood check-in. Body: `{"mood":"happy"}`. |
+| `GET` | `/moods/history` | Authenticated | Return the user's latest 50 mood check-ins. |
+| `POST` | `/favorites` | Authenticated | Save a song, quote, or activity. |
+| `GET` | `/favorites` | Authenticated | List the signed-in user's favorites. |
+| `DELETE` | `/favorites/:id` | Authenticated | Remove one of the signed-in user's favorites. |
+| `GET` | `/music/youtube/moods/:mood/songs` | Public | Find music for a mood; accepts `language=en\|hi` and `mode=en\|hi\|sleep`. |
+| `GET` | `/music/youtube/songs` | Public | Search music with `?search=<term>` and optional `language` / `mode`. |
+| `GET` | `/music/youtube/songs/:id` | Public | Fetch details for an embeddable YouTube video. |
 
-- JWT creation and access-cookie settings: `backend/utils/generateToken.js` and `backend/utils/sessionCookies.js`.
-- Refresh-token hashing, rotation and revocation: `backend/utils/refreshTokens.js`, `backend/models/RefreshToken.js`, and `backend/controllers/authController.js`.
-- Login/register/refresh rate limits and route wiring: `backend/routes/authRoutes.js`.
-- Access-cookie verification: `backend/middleware/authMiddleware.js`.
-- Bcrypt password hashing/verification (12 salt rounds): `backend/utils/passwordHash.js`, called by `backend/controllers/authController.js` and `backend/models/User.js`.
-- Automatic refresh/retry and session state: `frontend/src/services/api.js` and `frontend/src/context/AuthContext.jsx`.
-- Separate session-security UI: `frontend/src/components/SecurityPanel.jsx`, used by `frontend/src/components/ProfileDrawer.jsx`.
-
-## Structure
+Example requests:
 
 ```text
-frontend/
-  src/
-    components/   Reusable navigation, cards, loader, profile drawer and errors
-    context/      Authentication and mood/recommendation state
-    hooks/        Context hooks
-    pages/        Auth.jsx, Dashboard.jsx and MoodExperience.jsx
-    routes/       Protected dashboard route
-    services/     Fetch API client, API configuration, music and quote services
-    utils/        Form validation
-    animations.css/.js  Supplied animation styles and React-safe animation helpers
-  index.html
-  vite.config.js
-backend/
-  config/         MongoDB connection
-  controllers/    Authentication, mood, recommendation and favorite handlers
-  middleware/     Authentication and API error handling
-  models/         User, MoodHistory, Favourite and Recommendation schemas
-  routes/         REST route definitions
-  utils/          JWT, curated recommendation data and database seeding
-  server.js
+GET /api/recommendations?mood=relaxed
+GET /api/music/youtube/moods/happy/songs?language=hi&mode=hi
+GET /api/music/youtube/moods/relaxed/songs?mode=sleep
+GET /api/music/youtube/songs?search=calm%20acoustic&language=en&mode=en
 ```
 
-The source includes short comments at implementation points corresponding to the assignment rubric (components/responsiveness/Tailwind, Fetch and errors, props/state/conditional rendering, routes/forms/hooks, REST APIs and environment/MongoDB/Mongoose).
+The supported moods are `happy`, `sad`, `angry`, `relaxed`, `romantic`, `stressed`, `bored`, and `motivated`. Music endpoints require `YOUTUBE_API_KEY`; without it, music search returns a configuration error.
 
-## Notes
+## Data and security
 
-- Password-reset email delivery is not configured; the UI explains this rather than claiming an email was sent.
-- Dashboard music links open tracks on YouTube. The experience uses the YouTube embedded player, so video and YouTube branding remain visible.
-- The supplied visual references contain no audio or artwork assets. Mood tiles use the reference's emoji/gradient artwork.
+- **Passwords:** hashed with bcryptjs using 12 salt rounds. Plain-text passwords are not stored.
+- **Access sessions:** short-lived JWT access tokens are delivered in HTTP-only cookies (15-minute lifetime).
+- **Refresh sessions:** opaque refresh tokens are rotated, stored in MongoDB only as SHA-256 hashes, and revoked on logout. Session expiry is seven days by default and 30 days when “Remember me” is selected.
+- **Rate limits:** login/registration share a limit of 20 requests per IP per 15 minutes; refresh is limited to 30 requests per IP per 15 minutes.
+- **User data:** mood history, favorites, and refresh sessions are associated with the authenticated MongoDB user.
+- **HTTP protections:** Helmet security headers, configured CORS origins, cookie-based authentication, and centralized API error handling.
+- **Secrets:** `.env` files are ignored by Git. Keep real keys and database credentials out of commits and issue reports.
+
+### Security code map
+
+- Password hashing and verification: [`backend/utils/passwordHash.js`](backend/utils/passwordHash.js)
+- Login, registration, refresh, and logout: [`backend/controllers/authController.js`](backend/controllers/authController.js)
+- Refresh-token records and expiry: [`backend/models/RefreshToken.js`](backend/models/RefreshToken.js)
+- Cookie settings and access-token creation: [`backend/utils/sessionCookies.js`](backend/utils/sessionCookies.js) and [`backend/utils/generateToken.js`](backend/utils/generateToken.js)
+- Authentication and rate-limit routes: [`backend/routes/authRoutes.js`](backend/routes/authRoutes.js) and [`backend/middleware/authMiddleware.js`](backend/middleware/authMiddleware.js)
+- Frontend refresh/retry behavior: [`frontend/src/services/api.js`](frontend/src/services/api.js)
+- Security/session panel: [`frontend/src/components/SecurityPanel.jsx`](frontend/src/components/SecurityPanel.jsx)
+
+## Troubleshooting
+
+- **Backend exits during startup:** check that `backend\.env` exists, `JWT_SECRET` is at least 32 characters, and the selected MongoDB URI is valid and reachable.
+- **Atlas connection fails:** verify the cluster username/password, URL-encode special password characters, and allow the current host IP in Atlas Network Access.
+- **Music search fails:** check `YOUTUBE_API_KEY`, ensure YouTube Data API v3 is enabled for the key, and check its quota.
+- **Frontend cannot reach the API:** run both development servers and confirm the Vite proxy target in `frontend\vite.config.js`.
+- **A video will not play:** some YouTube videos disallow embedding or may be unavailable in the user's region.
+
+Password-reset email delivery is not configured. For production, use HTTPS, set the correct frontend origin, and serve frontend and API on the same site (or through a same-origin reverse proxy) so secure HTTP-only cookies work as intended.

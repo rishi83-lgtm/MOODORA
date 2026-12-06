@@ -1,0 +1,17 @@
+import mongoose from "mongoose";
+
+// Requirements 12–14: Atlas credentials are read only from the backend environment.
+export async function connectDatabase() {
+  const useLocalDatabase = process.env.MONGODB_USE_LOCAL === "true";
+  if (useLocalDatabase && process.env.NODE_ENV === "production") {
+    throw new Error("MONGODB_USE_LOCAL cannot be enabled in production.");
+  }
+
+  const uri = useLocalDatabase ? process.env.MONGODB_LOCAL_URI : process.env.MONGODB_URI;
+  if (!uri) {
+    const setting = useLocalDatabase ? "MONGODB_LOCAL_URI" : "MONGODB_URI";
+    throw new Error(`${setting} is missing. Configure the selected database in backend/.env.`);
+  }
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+  console.info(`Connected to ${useLocalDatabase ? "local MongoDB" : "MongoDB Atlas"}.`);
+}

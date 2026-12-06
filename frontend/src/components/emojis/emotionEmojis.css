@@ -1,0 +1,89 @@
+.mood-emoji{display:inline-flex;flex:none;align-items:center;justify-content:center;line-height:0}
+.mood-emoji svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;overflow:visible;user-select:none}
+.animate-float{animation:emotionFloat 4.5s ease-in-out infinite}
+.animate-pulse-glow{animation:emotionPulseGlow 3.2s ease-in-out infinite}
+.animate-spin-slow{animation:emotionSpin 14s linear infinite;transform-origin:center}
+.animate-spin-reverse{animation:emotionSpinReverse 10s linear infinite;transform-origin:center}
+.animate-flame{animation:emotionFlame 1.8s ease-in-out infinite;transform-origin:bottom center}
+.animate-zap{animation:emotionZap 2.2s infinite}
+.animate-twinkle{animation:emotionTwinkle 2.6s ease-in-out infinite;transform-origin:center}
+.animate-tornado{animation:emotionTornado 1.4s ease-in-out infinite;transform-origin:center}
+.animate-tear-flow{stroke-dasharray:8 6;animation:emotionTearFlow 1.4s linear infinite}
+@keyframes emotionFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes emotionPulseGlow{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes emotionSpin{to{transform:rotate(360deg)}}
+@keyframes emotionSpinReverse{from{transform:rotate(360deg)}to{transform:rotate(0)}}
+@keyframes emotionFlame{0%,100%{transform:scaleY(1) skewX(0);opacity:.92}25%{transform:scaleY(1.06) skewX(-2deg);opacity:1}50%{transform:scaleY(.96) skewX(2deg);opacity:.88}75%{transform:scaleY(1.04) skewX(-1deg);opacity:.98}}
+@keyframes emotionZap{0%,100%{opacity:.4;filter:brightness(1)}15%{opacity:1;filter:brightness(1.5)}30%{opacity:.3;filter:brightness(.9)}45%{opacity:.95;filter:brightness(1.4)}70%{opacity:.6;filter:brightness(1.1)}}
+@keyframes emotionTwinkle{0%,100%{transform:scale(.85) rotate(0);opacity:.6}50%{transform:scale(1.2) rotate(15deg);opacity:1}}
+@keyframes emotionTornado{0%,100%{transform:scaleX(1) translateY(0)}50%{transform:scaleX(.88) translateY(-2px)}}
+@keyframes emotionTearFlow{0%{stroke-dashoffset:40}100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.mood-emoji *,.mood-emoji{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.mood-card-shell{position:relative;min-width:0;perspective:900px}
+.mood.mood-card-button{width:100%;min-height:218px;padding:20px;text-align:left;background:linear-gradient(145deg,#27233a 0%,#191627 55%,#13111f 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 -2px 4px rgba(0,0,0,.65),0 18px 35px -10px rgba(0,0,0,.42);transform-style:preserve-3d;will-change:transform}
+.mood.mood-card-button:hover{border-color:color-mix(in srgb,var(--a) 60%,rgba(255,255,255,.22));box-shadow:inset 0 1px 2px rgba(255,255,255,.22),inset 0 -2px 6px rgba(0,0,0,.7),0 24px 45px -8px rgba(0,0,0,.55)}
+.mood-card-content{position:relative;z-index:1;min-height:176px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mood-card-copy{align-self:stretch;min-width:0;max-width:48%;display:flex;flex-direction:column;justify-content:space-between}
+.mood-card-badge{width:40px;height:40px;border:1px solid rgba(255,255,255,.12);border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fde68a;box-shadow:inset 0 1px 2px rgba(255,255,255,.12);transition:transform .3s,background .3s}
+.mood-card-badge svg{width:17px;height:17px}
+.mood-card-labels{display:block;margin-top:18px}
+.mood-card-labels strong{display:block;font-size:1.2rem;line-height:1.2}
+.mood-card-labels small{display:block;margin-top:5px;color:var(--tx2);font-size:.82rem;line-height:1.35}
+.mood-card-art{position:relative;flex:none;display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 10px 20px color-mix(in srgb,var(--b) 25%,transparent))}
+.mood-card-button:hover .mood-card-art{transform:translateY(-4px) scale(1.08)}
+.mood-card-button:hover .mood-card-badge{transform:scale(1.1);background:rgba(255,255,255,.14)}
+.mood-card-button .mood-emoji.e{width:142px!important;height:142px!important;margin:0}
+.mood-card-glare{position:absolute;inset:0;z-index:2;border-radius:inherit;background:radial-gradient(circle at var(--glare-x,50%) var(--glare-y,50%),rgba(255,255,255,.28),transparent 60%);opacity:0;pointer-events:none;transition:opacity .25s}
+.mood-card-button:hover .mood-card-glare{opacity:.42}
+.mood-card-inspect{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border:1px solid rgba(255,255,255,.14);border-radius:50%;display:grid;place-items:center;background:rgba(15,12,30,.5);color:#e8e4ef;opacity:.72;transition:opacity .2s,transform .2s,background .2s}
+.mood-card-inspect svg{width:15px;height:15px}
+.mood-card-inspect:hover,.mood-card-shell:focus-within .mood-card-inspect{opacity:1;transform:scale(1.06);background:rgba(255,255,255,.15)}
+.mood-inspector-backdrop{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:20px;background:rgba(5,4,12,.78);backdrop-filter:blur(16px);animation:emotionModalFade .2s ease-out}
+.mood-inspector{position:relative;width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;padding:28px;border:1px solid rgba(255,255,255,.14);border-radius:28px;background:linear-gradient(145deg,#27233a,#151322 72%);box-shadow:0 28px 90px rgba(0,0,0,.65),inset 0 1px rgba(255,255,255,.14);color:#fff}
+.mood-inspector::before{position:absolute;inset:0;z-index:0;border-radius:inherit;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--a) 25%,transparent),transparent 52%);content:"";pointer-events:none}
+.mood-inspector>*{position:relative;z-index:1}
+.mood-inspector-close{position:absolute;top:14px;right:14px;z-index:2;width:38px;height:38px;border:1px solid rgba(255,255,255,.12);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:#eee}
+.mood-inspector-close svg{width:18px;height:18px}
+.mood-inspector-kicker{display:flex;align-items:center;justify-content:center;gap:7px;color:#c4b5fd;font-size:.66rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.mood-inspector-kicker svg{width:14px;height:14px;color:#fcd34d}
+.mood-inspector h2{margin-top:7px;text-align:center;font-family:var(--serif);font-size:2rem;font-weight:700}
+.mood-inspector-subtitle{margin-top:3px;color:#a6a1b5;text-align:center;font-size:.88rem}
+.mood-inspector-art{min-height:250px;margin:12px auto 4px;display:grid;place-items:center}
+.mood-inspector-art .mood-emoji{filter:drop-shadow(0 14px 28px color-mix(in srgb,var(--a) 45%,transparent))}
+.mood-inspector-size{max-width:360px;margin:0 auto 18px;display:flex;align-items:center;gap:12px;color:#aaa5b7;font-size:.75rem}
+.mood-inspector-size input{min-width:0;flex:1;accent-color:#a78bfa}
+.mood-inspector-size output{width:48px;color:#e5e1ef;text-align:right;font-variant-numeric:tabular-nums}
+.mood-inspector-description{max-width:420px;margin:0 auto 22px;color:#d0ccda;text-align:center;font-size:.86rem;line-height:1.6}
+.mood-inspector-copy{min-height:44px;margin:0 auto;padding:0 18px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#171321;font-size:.82rem;font-weight:700;transition:transform .2s,background .2s}
+.mood-inspector-copy:hover{transform:translateY(-1px);background:#eeeaf7}
+.mood-inspector-copy:disabled{opacity:.7;cursor:wait}
+.mood-inspector-copy svg{width:16px;height:16px}
+.mood-inspector-status{min-height:20px;margin-top:10px;color:#a7f3d0;text-align:center;font-size:.72rem}
+@keyframes emotionModalFade{from{opacity:0}to{opacity:1}}
+.mood-showcase-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:28px}
+.mood-showcase-heading .lead{margin-bottom:0}
+.mood-showcase-count{flex:none;margin-bottom:3px;padding:9px 13px;border:1px solid rgba(255,255,255,.1);border-radius:13px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.045);color:#aaa5b7;font-size:.7rem;font-weight:600}
+.mood-showcase-count svg{width:16px;height:16px;color:#a78bfa}
+@media(max-width:760px){.mood.mood-card-button{min-height:192px;padding:16px}.mood-card-content{min-height:158px}.mood-card-button .mood-emoji.e{width:clamp(96px,16vw,128px)!important;height:clamp(96px,16vw,128px)!important}.mood-card-labels strong{font-size:1.05rem}.mood-card-labels small{font-size:.75rem}}
+@media(max-width:540px){.moods{grid-template-columns:1fr}.mood.mood-card-button{min-height:176px;padding:14px}.mood-card-content{min-height:146px}.mood-card-button .mood-emoji.e{width:clamp(80px,22vw,108px)!important;height:clamp(80px,22vw,108px)!important}.mood-card-copy{max-width:52%}.mood-card-labels{margin-top:12px}.mood-card-labels small{font-size:.68rem}.mood-inspector{padding:24px 18px}.mood-inspector-art{min-height:220px}}
+@media(max-width:760px){.mood-showcase-heading{align-items:flex-start;flex-direction:column;gap:0}.mood-showcase-count{margin:0 0 24px}}
+.mood-emoji.mood-angry:not(.mood-art-emoji){animation:moodAngryMotion 1.15s ease-in-out infinite}
+.mood-emoji.mood-bored:not(.mood-art-emoji){animation:moodBoredMotion 4.8s ease-in-out infinite}
+.mood-emoji.mood-happy:not(.mood-art-emoji){animation:moodHappyMotion 2.2s ease-in-out infinite}
+.mood-emoji.mood-motivated:not(.mood-art-emoji){animation:moodMotivatedMotion 1.9s ease-in-out infinite}
+.mood-emoji.mood-relaxed:not(.mood-art-emoji){animation:moodRelaxedMotion 5.2s ease-in-out infinite}
+.mood-emoji.mood-romantic:not(.mood-art-emoji){animation:moodRomanticMotion 2.8s ease-in-out infinite}
+.mood-emoji.mood-sad:not(.mood-art-emoji){animation:moodSadMotion 4.2s ease-in-out infinite}
+.mood-emoji.mood-stressed:not(.mood-art-emoji){animation:moodStressedMotion .72s ease-in-out infinite}
+.song-art{position:relative;isolation:isolate;overflow:hidden;background:#07060d}
+.song-art-background{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;pointer-events:none}
+.song-art>.mood-emoji{position:relative;z-index:2;width:54px!important;height:54px!important;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
+.favorite-card .song-art>.mood-emoji{width:50px!important;height:50px!important}
+@keyframes moodAngryMotion{0%,100%{transform:rotate(-2deg) scale(1)}25%{transform:translateX(-2px) rotate(2deg) scale(1.02)}75%{transform:translateX(2px) rotate(-1deg) scale(1.04)}}
+@keyframes moodBoredMotion{0%,100%{transform:translateY(2px) rotate(2deg) scale(.98)}50%{transform:translateY(-2px) rotate(-3deg) scale(1)}}
+@keyframes moodHappyMotion{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.08)}}
+@keyframes moodMotivatedMotion{0%,100%{transform:translateY(1px) scale(1)}50%{transform:translateY(-6px) scale(1.07) rotate(3deg)}}
+@keyframes moodRelaxedMotion{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes moodRomanticMotion{0%,100%{transform:scale(1)}18%{transform:scale(1.1)}34%{transform:scale(1)}52%{transform:scale(1.06)}}
+@keyframes moodSadMotion{0%,100%{transform:translateY(2px) rotate(-2deg)}50%{transform:translateY(-2px) rotate(1deg)}}
+@keyframes moodStressedMotion{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-2deg)}75%{transform:translateX(2px) rotate(2deg)}}

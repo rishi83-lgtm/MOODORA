@@ -15,6 +15,8 @@ import { seedRecommendations } from "./utils/seedRecommendations.js";
 
 const app = express();
 const port = Number(process.env.PORT || 5000);
+const jwtSecret = process.env.JWT_SECRET;
+const normalizedJwtSecret = jwtSecret?.trim();
 const frontendOrigins = [
   ...(process.env.FRONTEND_URL ? [new URL(process.env.FRONTEND_URL).origin] : []),
   "http://localhost:5173",
@@ -36,12 +38,14 @@ async function existingMoodoraBackendIsHealthy() {
   }
 }
 
-if (
-  !process.env.JWT_SECRET ||
-  process.env.JWT_SECRET.length < 32 ||
-  process.env.JWT_SECRET === "replace-this-with-a-long-random-secret"
-) {
-  throw new Error("JWT_SECRET must be set to a random value of at least 32 characters.");
+if (!normalizedJwtSecret || normalizedJwtSecret.length < 32) {
+  const reason = normalizedJwtSecret
+    ? "must contain at least 32 non-whitespace characters"
+    : "is missing or empty";
+  throw new Error(`JWT_SECRET ${reason}. Set it in this Render service's Environment and redeploy.`);
+}
+if (normalizedJwtSecret === "replace-this-with-a-long-random-secret") {
+  throw new Error("JWT_SECRET must not use the example placeholder. Set a random value in Render and redeploy.");
 }
 
 app.disable("x-powered-by");

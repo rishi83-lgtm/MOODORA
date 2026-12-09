@@ -125,6 +125,26 @@ Open the Vite URL (normally `http://localhost:5173`). The Vite development serve
 
 To create a production frontend bundle, run `npm run build` from the `frontend` directory. The backend can be started with `npm start` from `backend`.
 
+## Run with Docker
+
+Install Docker Desktop (or Docker Engine with the Compose plugin), then create the backend environment file:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Edit `backend\.env` and set `JWT_SECRET` to a random value of at least 32 characters and `YOUTUBE_API_KEY` to your YouTube Data API v3 key. The Compose setup uses the MongoDB container by default; the `MONGODB_LOCAL_URI` in `backend\.env` is overridden with the container network address.
+
+Build and start the app from the repository root:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:8081`. The frontend container serves the production Vite build and proxies `/api` requests to the backend. MongoDB data is stored in the `mongo-data` Docker volume and survives container restarts. Stop the containers with `docker compose down`; to also permanently remove the database volume, run `docker compose down --volumes`.
+
+For an Atlas-backed deployment, set `MONGODB_URI` in `backend\.env`, and set `MONGODB_USE_LOCAL=false`, `NODE_ENV=production`, and `FRONTEND_URL` to the public frontend origin in the root `.env` file. Use HTTPS in production because authentication cookies are marked secure when `NODE_ENV=production`. Do not commit either `.env` file.
+
 ## Environment configuration
 
 ### Backend

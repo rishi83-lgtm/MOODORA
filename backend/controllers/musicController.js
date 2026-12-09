@@ -38,7 +38,7 @@ const HINDI_MARKERS = /[\u0900-\u097f]|\b(?:hindi|bollywood|hindustani)\b/i;
 function getApiKey() {
   const apiKey = process.env.YOUTUBE_API_KEY;
   if (!apiKey) {
-    const error = new Error("YOUTUBE_API_KEY is not configured in backend/.env.");
+    const error = new Error("YOUTUBE_API_KEY is not configured.");
     error.status = 503;
     throw error;
   }

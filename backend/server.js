@@ -14,7 +14,14 @@ import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { seedRecommendations } from "./utils/seedRecommendations.js";
 
 const app = express();
-const port = Number(process.env.PORT) || 5000;
+const port = Number(process.env.PORT || 5000);
+const frontendOrigins = [
+  ...(process.env.FRONTEND_URL ? [new URL(process.env.FRONTEND_URL).origin] : []),
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5174",
+];
 
 async function existingMoodoraBackendIsHealthy() {
   try {
@@ -34,7 +41,7 @@ if (
   process.env.JWT_SECRET.length < 32 ||
   process.env.JWT_SECRET === "replace-this-with-a-long-random-secret"
 ) {
-  throw new Error("JWT_SECRET must be set to a random value of at least 32 characters in backend/.env.");
+  throw new Error("JWT_SECRET must be set to a random value of at least 32 characters.");
 }
 
 app.disable("x-powered-by");
@@ -66,11 +73,7 @@ app.use(
 );
 app.use(
   cors({
-    origin: [
-      process.env.FRONTEND_URL || "http://localhost:5173",
-      "http://127.0.0.1:5173",
-      "http://127.0.0.1:5174",
-    ],
+    origin: frontendOrigins,
     credentials: true,
   }),
 );
@@ -90,8 +93,8 @@ app.use(errorHandler);
 connectDatabase()
   .then(seedRecommendations)
   .then(() => {
-    const server = app.listen(port, () => {
-      console.info(`Moodora API listening on http://localhost:${port}`);
+    const server = app.listen(port, "0.0.0.0", () => {
+      console.info(`Moodora API listening on 0.0.0.0:${port}`);
     });
 
     server.on("error", async (error) => {

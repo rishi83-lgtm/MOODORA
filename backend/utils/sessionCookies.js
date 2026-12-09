@@ -2,10 +2,11 @@ const accessCookieName = () => process.env.ACCESS_COOKIE_NAME || "moodora_access
 const refreshCookieName = () => process.env.REFRESH_COOKIE_NAME || "moodora_refresh";
 
 function baseCookieOptions(path) {
+  const isProduction = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
     path,
   };
 }

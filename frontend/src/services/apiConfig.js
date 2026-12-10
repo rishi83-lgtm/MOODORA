@@ -1,4 +1,7 @@
-const appBaseUrl = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
+const configuredApiUrl = (import.meta.env.VITE_API_URL || "/api").trim().replace(/\/+$/, "");
+const appBaseUrl = configuredApiUrl.endsWith("/api")
+  ? configuredApiUrl
+  : `${configuredApiUrl}/api`;
 
 export const API_CONFIG = Object.freeze({
   appBaseUrl,

@@ -27,7 +27,7 @@ async function sendRequest(path, { method = "GET", body, signal } = {}) {
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;
-    throw new ApiError("Unable to reach Moodora. Check that the backend is running.", 0);
+    throw new ApiError("Unable to reach Moodora. Check the API URL, backend availability, and CORS configuration.", 0);
   }
 
   let payload;

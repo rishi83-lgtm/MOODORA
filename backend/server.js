@@ -17,8 +17,19 @@ const app = express();
 const port = Number(process.env.PORT || 5000);
 const jwtSecret = process.env.JWT_SECRET;
 const normalizedJwtSecret = jwtSecret?.trim();
+const configuredFrontendOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+  .map((origin) => {
+    const url = new URL(origin);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("FRONTEND_URL entries must use HTTP or HTTPS.");
+    }
+    return url.origin;
+  });
 const frontendOrigins = [
-  ...(process.env.FRONTEND_URL ? [new URL(process.env.FRONTEND_URL).origin] : []),
+  ...configuredFrontendOrigins,
   "http://localhost:5173",
   "http://localhost:5174",
   "http://127.0.0.1:5173",

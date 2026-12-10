@@ -170,10 +170,18 @@ For Atlas, set `MONGODB_USE_LOCAL=false`, configure `MONGODB_URI`, and allow the
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_API_URL` | API base path; defaults to `/api`. |
+| `VITE_API_URL` | Backend URL or API base URL. Defaults to `/api`; a Render service root URL is normalized to include `/api`. |
 | `VITE_QUOTES_API_URL` | Optional quotes service URL; leave blank to use Moodora sample quotes. |
 
 Do not put MongoDB credentials, `JWT_SECRET`, or `YOUTUBE_API_KEY` in frontend variables. Vite variables are included in browser-visible code.
+
+### Deploy with Vercel and Render
+
+- In Vercel, set the project Root Directory to `frontend`. Use the Vite framework preset, `npm run build` as the build command, and `dist` as the output directory.
+- In Vercel, set `VITE_API_URL` to the Render service URL (for example, `https://your-service.onrender.com` or `https://your-service.onrender.com/api`). Vite reads this at build time, so redeploy the frontend after changing it.
+- In Render, set `FRONTEND_URL` to the exact Vercel site origin, such as `https://your-app.vercel.app` (no path). Separate explicitly allowed production or preview origins with commas. Do not use a wildcard origin when cookie credentials are enabled.
+- In Render, also set `NODE_ENV=production`, `MONGODB_USE_LOCAL=false`, `MONGODB_URI`, `JWT_SECRET` (random, at least 32 characters), and `YOUTUBE_API_KEY`. Keep database credentials and secrets only in Render's environment settings.
+- Check backend availability at `https://your-service.onrender.com/api/health`. A `GET /` response saying `Route not found` is expected because the API is mounted under `/api`.
 
 ## REST API
 

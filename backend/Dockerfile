@@ -8,6 +8,7 @@ RUN npm ci --omit=dev
 COPY --chown=node:node . .
 
 ENV PORT=5000
+ENV NODE_ENV=production
 EXPOSE 5000
 
 USER node

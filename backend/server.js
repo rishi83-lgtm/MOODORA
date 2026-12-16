@@ -15,6 +15,7 @@ import { seedRecommendations } from "./utils/seedRecommendations.js";
 
 const app = express();
 const port = Number(process.env.PORT || 5000);
+app.set("trust proxy", 1);
 const jwtSecret = process.env.JWT_SECRET;
 const normalizedJwtSecret = jwtSecret?.trim();
 const configuredFrontendOrigins = (process.env.FRONTEND_URL || "")

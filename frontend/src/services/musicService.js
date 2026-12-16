@@ -14,7 +14,7 @@ function shuffleSongs(songs) {
 }
 
 async function requestJson(url, label) {
-  const response = await fetch(url);
+  const response = await fetch(url, { credentials: "include" });
   const payload = await response.json();
   if (!response.ok) {
     throw new Error(payload.message || `${label} request failed (HTTP ${response.status}).`);

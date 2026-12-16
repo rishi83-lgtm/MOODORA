@@ -14,28 +14,10 @@ import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 import { seedRecommendations } from "./utils/seedRecommendations.js";
 
 const app = express();
-const port = Number(process.env.PORT || 5000);
 app.set("trust proxy", 1);
+const port = Number(process.env.PORT || 5000);
 const jwtSecret = process.env.JWT_SECRET;
 const normalizedJwtSecret = jwtSecret?.trim();
-const configuredFrontendOrigins = (process.env.FRONTEND_URL || "")
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean)
-  .map((origin) => {
-    const url = new URL(origin);
-    if (url.protocol !== "http:" && url.protocol !== "https:") {
-      throw new Error("FRONTEND_URL entries must use HTTP or HTTPS.");
-    }
-    return url.origin;
-  });
-const frontendOrigins = [
-  ...configuredFrontendOrigins,
-  "http://localhost:5173",
-  "http://localhost:5174",
-  "http://127.0.0.1:5173",
-  "http://127.0.0.1:5174",
-];
 
 async function existingMoodoraBackendIsHealthy() {
   try {
@@ -87,12 +69,10 @@ app.use(
     },
   }),
 );
-app.use(
-  cors({
-    origin: frontendOrigins,
-    credentials: true,
-  }),
-);
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true,
+}));
 app.use(express.json({ limit: "20kb" }));
 app.use(cookieParser());
 

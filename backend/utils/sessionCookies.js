@@ -1,15 +1,13 @@
 const accessCookieName = () => process.env.ACCESS_COOKIE_NAME || "moodora_access";
 const refreshCookieName = () => process.env.REFRESH_COOKIE_NAME || "moodora_refresh";
+const isProd = process.env.NODE_ENV === "production";
 
-function baseCookieOptions(path) {
-  const isProduction = process.env.NODE_ENV === "production";
-  return {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path,
-  };
-}
+export const cookieOptions = {
+  httpOnly: true,
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
+  path: "/",
+};
 
 export function getAccessCookieName() {
   return accessCookieName();
@@ -20,26 +18,26 @@ export function getRefreshCookieName() {
 }
 
 export function accessCookieOptions(rememberMe) {
-  const options = baseCookieOptions("/");
-  if (rememberMe) options.maxAge = 15 * 60 * 1000;
-  return options;
+  return rememberMe
+    ? { ...cookieOptions, maxAge: 15 * 60 * 1000 }
+    : { ...cookieOptions };
 }
 
 export function refreshCookieOptions(rememberMe, remainingLifetime) {
-  const options = baseCookieOptions("/api/auth");
-  if (rememberMe) options.maxAge = Math.max(0, remainingLifetime);
-  return options;
+  return rememberMe
+    ? { ...cookieOptions, maxAge: Math.max(0, remainingLifetime) }
+    : { ...cookieOptions };
 }
 
 export function clearLegacyAccessCookie(res) {
   const legacyName = process.env.COOKIE_NAME;
   if (legacyName && legacyName !== accessCookieName()) {
-    res.clearCookie(legacyName, baseCookieOptions("/"));
+    res.clearCookie(legacyName, cookieOptions);
   }
 }
 
 export function clearSessionCookies(res) {
-  res.clearCookie(accessCookieName(), baseCookieOptions("/"));
-  res.clearCookie(refreshCookieName(), baseCookieOptions("/api/auth"));
+  res.clearCookie(accessCookieName(), cookieOptions);
+  res.clearCookie(refreshCookieName(), cookieOptions);
   clearLegacyAccessCookie(res);
 }
